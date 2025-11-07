@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>TrashTrade 🌿 — 실제 거래 & 포인트 상점 (v2)</title>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang&display=swap" rel="stylesheet">
+<style>
+:root{
+  --main-green:#6BA368;
+  --light-green:#A1C181;
+  --ivory:#F7F4EA;
+  --accent-yellow:#F9CC66;
+  --text-dark:#2B2B2B;
+  --muted:#7b7b7b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'Gowun Batang', serif;
+  background:var(--ivory) url('https://www.transparenttextures.com/patterns/paper-fibers.png');
+  color:var(--text-dark);
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:80px;
+  line-height:1.4;
+}
+
+/* Layout */
+.container{max-width:1100px;margin:16px auto;padding:0 18px}
+header{
+  display:flex;justify-content:space-between;align-items:center;padding:14px 22px;background:var(--light-green);
+  color:#fff;border-bottom:3px solid var(--main-green);border-radius:12px;
+}
+header h1{font-size:22px}
+nav a{color:#fff;text-decoration:none;margin-left:14px;font-weight:600}
+.cta-btn{
+  background:var(--accent-yellow);color:var(--text-dark);border:none;padding:8px 14px;border-radius:10px;font-weight:700;cursor:pointer;
+}
+.header-right{display:flex;gap:12px;align-items:center}
+
+/* Hero */
+.hero{max-width:980px;margin:26px auto;background:#fff;border-radius:16px;padding:22px;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,0.04)}
+.hero h2{color:var(--main-green);font-size:26px;margin-bottom:8px}
+.hero p{color:#555;margin-bottom:12px}
+
+/* Controls */
+.controls{max-width:980px;margin:18px auto;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.controls input,.controls select{padding:8px 10px;border:1px solid #dcdcdc;border-radius:10px}
+
+/* Grid */
+.grid{max-width:980px;margin:8px auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,0.04);display:flex;flex-direction:column;transition:transform .18s}
+.card:hover{transform:translateY(-6px)}
+.card img{width:100%;height:170px;object-fit:cover}
+.card-content{padding:12px;display:flex;flex-direction:column;gap:8px}
+.card-content h3{color:var(--main-green);font-size:17px}
+.card-content p{color:#444;font-size:14px;min-height:44px}
+.card-footer{display:flex;justify-content:space-between;align-items:center;margin-top:auto}
+.tag{background:var(--light-green);color:#fff;padding:6px 10px;border-radius:8px;font-size:13px}
+.exchange-btn{background:var(--main-green);color:#fff;border:none;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700}
+
+/* Sidebar (profile & ranking & shop) */
+.sidebar{position:fixed;right:18px;top:90px;width:300px;max-height:70vh;padding:12px;border-radius:12px;background:rgba(255,255,255,0.98);box-shadow:0 6px 20px rgba(0,0,0,0.06);overflow:auto}
+.profile{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.avatar{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--main-green),var(--light-green));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800}
+.profile .meta{font-size:14px}
+.small{font-size:12px;color:var(--muted)}
+
+/* modal */
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.35);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal{background:#fff;border-radius:12px;padding:16px;max-width:820px;width:100%;max-height:90vh;overflow:auto}
+.form-row{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}
+.form-row input[type="text"],.form-row textarea,.form-row select{width:100%;padding:8px;border-radius:8px;border:1px solid #e6e6e6}
+.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+
+.preview-img{width:120px;height:90px;background:#f4f4f4;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#999}
+
+/* notifications */
+.notifications{margin-top:8px;font-size:13px}
+.note{padding:8px;border-radius:8px;background:#F9FDF8;border:1px solid rgba(107,163,104,0.12);margin-bottom:8px}
+
+/* shop */
+.shop-item{display:flex;gap:10px;align-items:center;padding:8px;border-radius:8px;border:1px dashed #eee;margin-bottom:8px}
+.shop-item img{width:56px;height:46px;object-fit:cover;border-radius:8px}
+
+/* ranking */
+.ranking-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dotted #f0f0f0;font-size:14px}
+
+/* footer */
+footer{text-align:center;margin-top:28px;color:#666;font-size:13px;padding-bottom:24px}
+
+/* responsive */
+@media(max-width:1100px){ .sidebar{position:static;width:auto;margin:14px 18px} .container{padding-bottom:0} }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="width:46px;height:46px;border-radius:10px;background:linear-gradient(135deg,var(--main-green),var(--light-green));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800">TT</div>
+      <div>
+        <h1>TrashTrade 🌿</h1>
+        <div style="font-size:12px;color:#fff;opacity:0.95">다시 쓰는 기쁨 — 학교·지역 자원 교환</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <nav>
+        <a href="#" id="navHome">홈</a>
+        <a href="#" id="navShop">상점</a>
+        <a href="#" id="navRank">랭킹</a>
+      </nav>
+      <button class="cta-btn" id="openRegister">물품 등록</button>
+      <button class="cta-btn" id="openLogin">프로필 / 로그인</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h2>다시 쓰는 기쁨, 지구와 함께 🌎</h2>
+    <p>필요한 사람에게 물건을 돌려주면, 버려지는 것이 줄고 탄소가 절약돼요. 작은 교환이 큰 변화를 만듭니다.</p>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <button class="cta-btn" id="heroRegister">나의 물건 등록하기</button>
+      <button class="cta-btn" id="howItWorks" style="background:#fff;border:2px solid var(--main-green)">사용 방법 보기</button>
+    </div>
+  </section>
+
+  <div class="controls">
+    <input type="text" id="searchInput" placeholder="물품명 또는 설명 검색">
+    <select id="categoryFilter">
+      <option value="">전체 카테고리</option>
+      <option value="책">책</option>
+      <option value="의류">의류</option>
+      <option value="전자기기">전자기기</option>
+      <option value="기타">기타</option>
+    </select>
+    <select id="schoolFilter">
+      <option value="">전체 학교/지역</option>
+    </select>
+  </div>
+
+  <div id="mainGrid" class="grid"></div>
+
+  <footer>🌱 TrashTrade — 함께 만드는 작은 순환, 큰 변화 🌍</footer>
+</div>
+
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+  <div class="profile">
+    <div class="avatar" id="avatar">? </div>
+    <div>
+      <div class="meta" id="profileName">비로그인 사용자</div>
+      <div class="small" id="profileSchool">학교/지역을 입력해 주세요</div>
+      <div class="small">포인트: <strong id="profilePoints">0</strong> · 교환: <strong id="profileTrades">0</strong></div>
+    </div>
+  </div>
+
+  <div style="margin-bottom:12px">
+    <div style="font-weight:700;margin-bottom:6px">알림</div>
+    <div class="notifications" id="notificationsList">
+      <div class="note">로그인해서 물품을 등록하고 교환을 시작해보세요 🌿</div>
+    </div>
+  </div>
+
+  <div style="margin-bottom:12px">
+    <div style="font-weight:700;margin-bottom:6px">포인트 상점</div>
+    <div id="shopList"></div>
+    <div style="font-size:12px;color:var(--muted);margin-top:6px">포인트로 굿즈를 구입할 수 있어요.</div>
+  </div>
+
+  <div>
+    <div style="font-weight:700;margin-bottom:6px">랭킹 (포인트)</div>
+    <div id="rankingList"></div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" id="modal">
+    <!-- injected -->
+  </div>
+</div>
+
+<script>
+/* ---------------- Storage keys & helpers ---------------- */
+const K = {
+  USERS: 'tt_users_v2',
+  ITEMS: 'tt_items_v2',
+  REQS: 'tt_reqs_v2',
+  PURCHASES: 'tt_purchases_v2'
+};
+const current = { userId: null };
+
+function load(key){ return JSON.parse(localStorage.getItem(key) || '[]'); }
+function save(key, data){ localStorage.setItem(key, JSON.stringify(data)); }
+function uid(pref='id'){ return pref + '_' + Math.random().toString(36).slice(2,9); }
+
+/* ---------------- Carbon calc (simple model) ---------------- */
+function calcCarbon(category, condition){
+  // rough kgCO2 saved by reusing an item vs producing new
+  const base = { '책':2.0, '의류':8.0, '전자기기':50.0, '기타':4.0 };
+  const condMul = { '최상':1.0, '좋음':0.9, '보통':0.75, '낡음':0.5 };
+  return +( (base[category] || 3.0) * (condMul[condition] || 0.75) ).toFixed(2);
+}
+
+/* ---------------- Initialize demo data ---------------- */
+function initDemo(){
+  if(load(K.USERS).length === 0){
+    save(K.USERS, [
+      {id:'u_anna', name:'안나', school:'서울과학고', points:85, trades:4},
+      {id:'u_jiho', name:'지호', school:'부산외고', points:42, trades:2},
+      {id:'u_mina', name:'미나', school:'인천여고', points:60, trades:3}
+    ]);
+  }
+  if(load(K.ITEMS).length === 0){
+    save(K.ITEMS, [
+      {id:uid('it'), title:'수학 참고서 세트', desc:'고3용 참고서, 표지는 사용감 있음', category:'책', condition:'보통', image:'https://images.unsplash.com/photo-1585386959984-a415522316f0?auto=format&fit=crop&w=800&q=60', ownerId:'u_anna', school:'서울과학고', status:'available', carbon:calcCarbon('책','보통')},
+      {id:uid('it'), title:'겨울 니트 가디건', desc:'사이즈 M, 깨끗함', category:'의류', condition:'좋음', image:'https://images.unsplash.com/photo-1503341455253-b2e723bb3dbb?auto=format&fit=crop&w=800&q=60', ownerId:'u_jiho', school:'부산외고', status:'available', carbon:calcCarbon('의류','좋음')},
+      {id:uid('it'), title:'중고 키보드', desc:'기계식 아님, 상태 양호', category:'전자기기', condition:'좋음', image:'https://images.unsplash.com/photo-1593642634367-d91a135587b5?auto=format&fit=crop&w=800&q=60', ownerId:'u_mina', school:'인천여고', status:'available', carbon:calcCarbon('전자기기','좋음')}
+    ]);
+  }
+  if(load(K.REQS).length === 0) save(K.REQS, []);
+  if(load(K.PURCHASES).length === 0) save(K.PURCHASES, []);
+}
+initDemo();
+
+/* ---------------- App render ---------------- */
+const mainGrid = document.getElementById('mainGrid');
+const schoolFilter = document.getElementById('schoolFilter');
+const profileName = document.getElementById('profileName');
+const profileSchool = document.getElementById('profileSchool');
+const profilePoints = document.getElementById('profilePoints');
+const profileTrades = document.getElementById('profileTrades');
+const avatar = document.getElementById('avatar');
+const notificationsList = document.getElementById('notificationsList');
+const modalBackdrop = document.getElementById('modalBackdrop');
+const modal = document.getElementById('modal');
+const shopList = document.getElementById('shopList');
+const rankingList = document.getElementById('rankingList');
+
+let users = load(K.USERS);
+let items = load(K.ITEMS);
+let requests = load(K.REQS);
+let purchases = load(K.PURCHASES);
+
+/* Update schools in filter */
+function refreshSchoolFilter(){
+  const schools = Array.from(new Set(items.map(i=>i.school).filter(Boolean)));
+  schoolFilter.innerHTML = '<option value="">전체 학교/지역</option>';
+  schools.forEach(s=>{
+    const o = document.createElement('option'); o.value=s; o.textContent=s; schoolFilter.appendChild(o);
+  });
+}
+
+/* Render items grid (with filters) */
+function renderGrid(){
+  mainGrid.innerHTML = '';
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const cat = document.getElementById('categoryFilter').value;
+  const sch = schoolFilter.value;
+  items.forEach(it=>{
+    if(it.status !== 'available') return;
+    if(cat && it.category !== cat) return;
+    if(sch && it.school !== sch) return;
+    if(q && !(it.title.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q))) return;
+
+    const card = document.createElement('div'); card.className='card';
+    const img = document.createElement('img'); img.src = it.image || placeholderImage(it.category);
+    card.appendChild(img);
+
+    const cc = document.createElement('div'); cc.className='card-content';
+    const h3 = document.createElement('h3'); h3.textContent = it.title;
+    const p = document.createElement('p'); p.textContent = it.desc;
+    const footer = document.createElement('div'); footer.className='card-footer';
+    const tag = document.createElement('div'); tag.className='tag'; tag.textContent = it.category;
+    const btn = document.createElement('button'); btn.className='exchange-btn'; btn.textContent='교환 제안';
+    btn.onclick = ()=> openRequestModal(it.id);
+
+    const owner = users.find(u=>u.id===it.ownerId);
+    const ownerInfo = document.createElement('div'); ownerInfo.style.fontSize='12px'; ownerInfo.style.color= 'var(--muted)';
+    ownerInfo.textContent = `${it.school || (owner?owner.school:'-')} · 소유자: ${owner?owner.name:'?'}`;
+
+    footer.appendChild(tag); footer.appendChild(btn);
+    cc.appendChild(h3); cc.appendChild(p); cc.appendChild(ownerInfo); cc.appendChild(footer);
+    card.appendChild(cc);
+    mainGrid.appendChild(card);
+  });
+}
+
+/* placeholder images by category */
+function placeholderImage(category){
+  const map = {
+    '책':'https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=800&q=60',
+    '의류':'https://images.unsplash.com/photo-1520975910870-83f4a4c3b5f1?auto=format&fit=crop&w=800&q=60',
+    '전자기기':'https://images.unsplash.com/photo-1518779578993-ec3579fee39f?auto=format&fit=crop&w=800&q=60',
+    '기타':'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=60'
+  };
+  return map[category] || map['기타'];
+}
+
+/* Render sidebar: profile, notifications, shop, ranking */
+function refreshSidebar(){
+  users = load(K.USERS);
+  items = load(K.ITEMS);
+  requests = load(K.REQS);
+  purchases = load(K.PURCHASES);
+
+  // profile
+  if(current.userId){
+    const me = users.find(u=>u.id===current.userId);
+    profileName.textContent = me.name;
+    profileSchool.textContent = me.school;
+    profilePoints.textContent = me.points;
+    profileTrades.textContent = me.trades;
+    avatar.textContent = me.name.slice(0,2);
+  } else {
+    profileName.textContent = '비로그인 사용자';
+    profileSchool.textContent = '학교/지역을 입력해 주세요';
+    profilePoints.textContent = '0';
+    profileTrades.textContent = '0';
+    avatar.textContent = '?';
+  }
+
+  // notifications: pending requests to me
+  notificationsList.innerHTML = '';
+  if(!current.userId){
+    notificationsList.innerHTML = '<div class="note">로그인하면 교환 요청을 수락/거절할 수 있어요 🌿</div>';
+  } else {
+    const myPending = requests.filter(r => r.toUserId === current.userId && r.status === 'pending');
+    if(myPending.length === 0) {
+      notificationsList.innerHTML = '<div class="note">새 알림이 없습니다.</div>';
+    } else {
+      myPending.forEach(r=>{
+        const from = users.find(u=>u.id===r.fromUserId) || {name:'익명'};
+        const it = items.find(i=>i.id===r.itemId) || {};
+        const div = document.createElement('div'); div.className='note';
+        div.innerHTML = `<strong>${from.name}</strong>님이 "${it.title}"에 대해 교환을 제안했어요.<br><small style="color:var(--muted)">${r.message || ''}</small><div style="margin-top:8px;text-align:right">
+          <button style="margin-right:8px" onclick="respondRequest('${r.id}','accepted')">수락</button>
+          <button onclick="respondRequest('${r.id}','rejected')">거절</button>
+        </div>`;
+        notificationsList.appendChild(div);
+      });
+    }
+  }
+
+  // shop
+  renderShop();
+
+  // ranking
+  renderRanking();
+}
+
+/* Render Shop */
+const shopItems = [
+  {id:'s_sticker', title:'TrashTrade 스티커', price:30, img:'https://images.unsplash.com/photo-1507471330044-0f2f99d4a9f2?auto=format&fit=crop&w=800&q=60'},
+  {id:'s_seed', title:'씨앗 키트 (토마토)', price:80, img:'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=800&q=60'},
+  {id:'s_ecoBag', title:'에코백', price:150, img:'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=800&q=60'}
+];
+function renderShop(){
+  shopList.innerHTML = '';
+  shopItems.forEach(si=>{
+    const d = document.createElement('div'); d.className='shop-item';
+    d.innerHTML = `<img src="${si.img}" alt="${si.title}"><div style="flex:1"><div style="font-weight:700">${si.title}</div><div style="font-size:13px;color:var(--muted)">${si.price} 포인트</div></div><div><button onclick="buyShop('${si.id}')">구매</button></div>`;
+    shopList.appendChild(d);
+  });
+}
+
+/* Ranking (by points) */
+function renderRanking(){
+  const sorted = [...users].sort((a,b)=>b.points - a.points).slice(0,10);
+  rankingList.innerHTML = '';
+  sorted.forEach((u,idx)=>{
+    const row = document.createElement('div'); row.className='ranking-row';
+    row.innerHTML = `<div>${idx+1}. ${u.name} <small style="color:var(--muted)">(${u.school||'지역'})</small></div><div style="font-weight:700">${u.points}</div>`;
+    rankingList.appendChild(row);
+  });
+}
+
+/* ---------------- Modal helpers ---------------- */
+function showModal(html){
+  modal.innerHTML = html;
+  modalBackdrop.style.display = 'flex';
+}
+function closeModal(){
+  modalBackdrop.style.display = 'none';
+}
+
+/* ---------------- Login / Register ---------------- */
+document.getElementById('openLogin').addEventListener('click', openLoginModal);
+function openLoginModal(){
+  showModal(`
+    <h3>프로필 / 로그인</h3>
+    <div class="form-row"><input id="loginName" placeholder="이름"></div>
+    <div class="form-row"><input id="loginSchool" placeholder="학교 또는 지역"></div>
+    <div class="form-actions">
+      <button onclick="closeModal()">취소</button>
+      <button onclick="doLogin()">저장 & 로그인</button>
+    </div>
+    <hr style="margin:8px 0">
+    <div style="font-size:13px;color:var(--muted)">이미 가입된 계정으로 로그인하려면 이름과 학교를 동일하게 입력하세요.</div>
+  `);
+}
+function doLogin(){
+  const name = document.getElementById('loginName').value.trim();
+  const school = document.getElementById('loginSchool').value.trim();
+  if(!name || !school){ alert('이름과 학교를 입력하세요.'); return; }
+  users = load(K.USERS);
+  // find user by name+school
+  let me = users.find(u => u.name === name && u.school === school);
+  if(!me){
+    me = {id: uid('u'), name, school, points:0, trades:0};
+    users.push(me);
+    save(K.USERS, users);
+  }
+  current.userId = me.id;
+  closeModal();
+  refreshSidebar();
+  renderGrid();
+  refreshSchoolFilter();
+  alert(`${me.name}님 환영합니다!`);
+}
+
+/* ---------------- Register item modal & logic ---------------- */
+document.getElementById('openRegister').addEventListener('click', ()=> openRegisterModal());
+document.getElementById('heroRegister').addEventListener('click', ()=> openRegisterModal());
+function openRegisterModal(){
+  if(!current.userId){ alert('물품 등록을 위해 먼저 로그인 해주세요. 오른쪽 상단 프로필 / 로그인 버튼을 눌러주세요.'); return; }
+  showModal(`
+    <h3>물품 등록</h3>
+    <div class="form-row"><input id="itemTitle" placeholder="물품명 (예: 수학 참고서)"></div>
+    <div class="form-row"><textarea id="itemDesc" placeholder="상세 설명 (상태, 사이즈 등)" rows="3"></textarea></div>
+    <div class="form-row">
+      <select id="itemCategory">
+        <option value="책">책</option>
+        <option value="의류">의류</option>
+        <option value="전자기기">전자기기</option>
+        <option value="기타">기타</option>
+      </select>
+      <select id="itemCondition">
+        <option value="최상">최상</option>
+        <option value="좋음">좋음</option>
+        <option value="보통">보통</option>
+        <option value="낡음">낡음</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <input type="file" id="itemImageInput" accept="image/*">
+      <div class="preview-img" id="imgPreview">미리보기</div>
+    </div>
+    <div class="form-row">
+      <input id="itemWish" placeholder="교환 희망 (예: 책, 의류 등)">
+    </div>
+    <div class="form-actions">
+      <button onclick="closeModal()">취소</button>
+      <button onclick="doRegisterItem()">등록하기</button>
+    </div>
+  `);
+  const input = document.getElementById('itemImageInput');
+  const preview = document.getElementById('imgPreview');
+  input.addEventListener('change', (e)=>{
+    const f = e.target.files[0];
+    if(!f) return;
+    const reader = new FileReader();
+    reader.onload = ()=> {
+      preview.style.backgroundImage = `url(${reader.result})`;
+      preview.style.backgroundSize='cover';
+      preview.textContent='';
+      preview.dataset.src = reader.result;
+    };
+    reader.readAsDataURL(f);
+  });
+}
+
+function doRegisterItem(){
+  const title = document.getElementById('itemTitle').value.trim();
+  const desc = document.getElementById('itemDesc').value.trim();
+  const category = document.getElementById('itemCategory').value;
+  const condition = document.getElementById('itemCondition').value;
+  const wish = document.getElementById('itemWish').value.trim();
+  const preview = document.getElementById('imgPreview');
+  if(!title || !desc){ alert('물품명과 설명을 입력하세요.'); return; }
+  const img = preview.dataset.src || placeholderImage(category);
+  const usersList = load(K.USERS);
+  const me = usersList.find(u=>u.id===current.userId);
+  const it = { id: uid('it'), title, desc: desc + (wish?(' (원함: '+wish+')') : ''), category, condition, image:img, ownerId:me.id, school:me.school, status:'available', carbon: calcCarbon(category, condition) };
+  items = load(K.ITEMS);
+  items.unshift(it);
+  save(K.ITEMS, items);
+  closeModal();
+  refreshSchoolFilter();
+  renderGrid();
+  alert('물품이 등록되었습니다. 좋은 주인을 만나길! 🌱');
+}
+
+/* ---------------- Request flow ---------------- */
+function openRequestModal(itemId){
+  if(!current.userId){ alert('교환을 제안하려면 로그인해 주세요.'); return; }
+  const item = items.find(i=>i.id===itemId);
+  const owner = users.find(u=>u.id===item.ownerId);
+  if(item.ownerId === current.userId){ alert('내 물건엔 교환 제안을 할 수 없습니다.'); return; }
+  showModal(`
+    <h3>교환 제안: ${item.title}</h3>
+    <div style="font-size:13px;color:var(--muted)">소유자: ${owner?owner.name:'?' } · ${item.school || ''}</div>
+    <div style="margin-top:8px">메시지를 적어 주세요 (예: 저는 이 참고서랑 교환할 책이 있어요!)</div>
+    <div class="form-row"><textarea id="reqMessage" rows="3" placeholder="교환 제안 메시지"></textarea></div>
+    <div class="form-actions">
+      <button onclick="closeModal()">취소</button>
+      <button onclick="sendRequest('${itemId}')">제안 보내기</button>
+    </div>
+  `);
+}
+function sendRequest(itemId){
+  const message = document.getElementById('reqMessage').value.trim();
+  const it = items.find(i=>i.id===itemId);
+  const req = { id: uid('req'), itemId, fromUserId: current.userId, toUserId: it.ownerId, message, status:'pending', created: Date.now() };
+  requests = load(K.REQS);
+  requests.push(req);
+  save(K.REQS, requests);
+  closeModal();
+  alert('교환 제안이 전달되었습니다. 수락 여부는 소유자의 알림에서 확인됩니다.');
+  refreshSidebar();
+}
+
+/* respond to request (accept/reject) */
+function respondRequest(reqId, action){
+  requests = load(K.REQS);
+  const r = requests.find(x=>x.id===reqId);
+  if(!r) return;
+  if(action === 'rejected'){
+    r.status = 'rejected';
+    save(K.REQS, requests);
+    alert('거절했습니다.');
+    refreshSidebar();
+    return;
+  }
+  // accepted -> perform trade
+  if(action === 'accepted'){
+    // mark request accepted and item as traded, award points
+    r.status = 'accepted';
+    save(K.REQS, requests);
+    // item change owner or mark removed
+    items = load(K.ITEMS);
+    const it = items.find(i=>i.id===r.itemId);
+    if(!it){ alert('아이템을 찾을 수 없습니다.'); return; }
+    it.status = 'traded';
+    // award points: 제안자(initiator) + 소유자
+    users = load(K.USERS);
+    const proposer = users.find(u=>u.id===r.fromUserId);
+    const owner = users.find(u=>u.id===r.toUserId);
+    // points: simple formula: proposer +10, owner +5, bonus by carbon rounded
+    const carbonBonus = Math.round(it.carbon);
+    if(proposer){ proposer.points += 10 + carbonBonus; proposer.trades = (proposer.trades||0)+1; }
+    if(owner){ owner.points += 5 + Math.floor(carbonBonus/2); owner.trades = (owner.trades||0)+1; }
+    save(K.USERS, users);
+    save(K.ITEMS, items);
+    save(K.REQS, requests);
+    // registration of purchase/trade history (optional)
+    alert(`거래가 완료되었습니다!\n제안자에게 ${10+carbonBonus}포인트, 소유자에게 ${5+Math.floor(carbonBonus/2)}포인트 지급됨.`);
+    refreshSidebar();
+    renderGrid();
+    renderRanking();
+    return;
+  }
+}
+
+/* Buy shop item */
+function buyShop(shopId){
+  if(!current.userId){ alert('구매하려면 로그인 해주세요.'); return; }
+  const si = shopItems.find(s=>s.id===shopId);
+  if(!si) return;
+  users = load(K.USERS);
+  const me = users.find(u=>u.id===current.userId);
+  if(me.points < si.price){ alert('포인트가 부족합니다.'); return; }
+  me.points -= si.price;
+  save(K.USERS, users);
+  // add purchase record
+  purchases = load(K.PURCHASES);
+  purchases.push({id:uid('p'), userId:me.id, shopId:si.id, title:si.title, date:Date.now()});
+  save(K.PURCHASES, purchases);
+  alert(`${si.title}을(를) 구매했습니다! 곧 배송(모의)이 진행됩니다.`);
+  refreshSidebar();
+  renderRanking();
+}
+
+/* respondRequest exposed to global (used in markup generated) */
+window.respondRequest = respondRequest;
+
+/* ---------------- UI events ---------------- */
+document.getElementById('searchInput').addEventListener('input', renderGrid);
+document.getElementById('categoryFilter').addEventListener('change', renderGrid);
+schoolFilter.addEventListener('change', renderGrid);
+document.getElementById('navHome').addEventListener('click', ()=>{ renderGrid(); closeModal(); });
+document.getElementById('navShop').addEventListener('click', ()=>{ showShopModal(); });
+document.getElementById('navRank').addEventListener('click', ()=>{ showRankingModal(); });
+document.getElementById('howItWorks').addEventListener('click', ()=> showHowItWorks());
+document.getElementById('openLogin').addEventListener('click', openLoginModal);
+document.getElementById('openRegister').addEventListener('click', ()=> openRegisterModal());
+document.getElementById('heroRegister').addEventListener('click', ()=> openRegisterModal());
+modalBackdrop.addEventListener('click', (e)=>{ if(e.target === modalBackdrop) closeModal(); });
+
+/* ---------------- Extra modals ---------------- */
+function showShopModal(){
+  let html = `<h3>포인트 상점</h3><div style="max-height:60vh;overflow:auto">`;
+  shopItems.forEach(si=>{
+    html += `<div style="display:flex;gap:12px;align-items:center;padding:8px;border-bottom:1px solid #f4f4f4">
+      <img src="${si.img}" style="width:80px;height:60px;object-fit:cover;border-radius:8px">
+      <div style="flex:1"><div style="font-weight:700">${si.title}</div><div style="font-size:13px;color:var(--muted)">${si.price} 포인트</div></div>
+      <div><button onclick="buyShop('${si.id}')">구매</button></div>
+    </div>`;
+  });
+  html += `</div><div class="form-actions"><button onclick="closeModal()">닫기</button></div>`;
+  showModal(html);
+}
+function showRankingModal(){
+  const sorted = [...users].sort((a,b)=>b.points-a.points).slice(0,30);
+  let html = `<h3>랭킹 (포인트)</h3><div style="max-height:60vh;overflow:auto">`;
+  sorted.forEach((u,i)=> html += `<div style="padding:6px 0;border-bottom:1px dotted #eee">${i+1}. <strong>${u.name}</strong> <small style="color:var(--muted)">(${u.school||'-'})</small> <span style="float:right;font-weight:800">${u.points}</span></div>`);
+  html += `</div><div class="form-actions"><button onclick="closeModal()">닫기</button></div>`;
+  showModal(html);
+}
+function showHowItWorks(){
+  showModal(`
+    <h3>TrashTrade 사용 방법</h3>
+    <ol style="margin:8px 0 12px 18px; color:var(--muted)">
+      <li>프로필에서 이름/학교로 로그인합니다.</li>
+      <li>물품 등록 → 사진 업로드 → 카테고리·상태 입력</li>
+      <li>다른 사람의 물품에 '교환 제안'을 보냅니다.</li>
+      <li>소유자가 요청을 수락하면 거래 완료, 포인트 지급</li>
+      <li>포인트로 상점에서 굿즈를 구매하거나 랭킹을 확인하세요.</li>
+    </ol>
+    <div class="form-actions"><button onclick="closeModal()">닫기</button></div>
+  `);
+}
+
+/* ---------------- Init UI ---------------- */
+refreshSchoolFilter();
+renderGrid();
+refreshSidebar();
+renderRanking();
+
+/* Ensure stores at exit */
+window.addEventListener('beforeunload', ()=>{
+  save(K.USERS, users);
+  save(K.ITEMS, items);
+  save(K.REQS, requests);
+  save(K.PURCHASES, purchases);
+});
+</script>
+</body>
+</html>
